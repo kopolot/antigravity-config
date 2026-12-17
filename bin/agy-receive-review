@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: agy-receive-review [prompt | agy-flags...]
+
+Launch Antigravity CLI directly on Gemini 4 Hydrogen (Medium) with the
+`review-fixer-hydrogen` agent and without Orchestrator planning overhead.
+
+Examples:
+  agy-receive-review
+  agy-receive-review "Zweryfikuj i wdróż uwagi z review"
+  agy-receive-review -p "Zweryfikuj uwagi z pliku review.txt"
+EOF
+}
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  usage
+  exit 0
+fi
+
+if [[ $# -eq 0 ]]; then
+  exec agy --model "Gemini 4 Hydrogen" --effort medium --agent review-fixer-hydrogen
+elif [[ "$1" == -* ]]; then
+  exec agy --model "Gemini 4 Hydrogen" --effort medium --agent review-fixer-hydrogen "$@"
+else
+  exec agy --model "Gemini 4 Hydrogen" --effort medium --agent review-fixer-hydrogen -i "$*"
+fi

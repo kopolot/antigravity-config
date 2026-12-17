@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: agy-fast [prompt | agy-flags...]
+
+Launch Antigravity CLI directly on Gemini 4 Hydrogen (Medium) without
+Orchestrator for quick edits, simple fixes, and fast questions.
+
+Examples:
+  agy-fast
+  agy-fast "Popraw literówkę w README.md"
+  agy-fast -p "Wyjaśnij skrypt deploy.sh"
+EOF
+}
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  usage
+  exit 0
+fi
+
+if [[ $# -eq 0 ]]; then
+  exec agy --model "Gemini 4 Hydrogen" --effort medium
+elif [[ "$1" == -* ]]; then
+  exec agy --model "Gemini 4 Hydrogen" --effort medium "$@"
+else
+  exec agy --model "Gemini 4 Hydrogen" --effort medium -i "$*"
+fi

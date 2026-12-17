@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: agy-review [prompt | agy-flags...]
+
+Launch Antigravity CLI directly on Gemini 4 Neon (Medium) with the read-only
+`code-reviewer-neon` agent and without Orchestrator handoff.
+
+Examples:
+  agy-review
+  agy-review "Zrób review HEAD~1..HEAD"
+  agy-review -p "Zrób review diffu względem main"
+EOF
+}
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  usage
+  exit 0
+fi
+
+if [[ $# -eq 0 ]]; then
+  exec agy --model "Gemini 4 Neon" --effort medium --agent code-reviewer-neon
+elif [[ "$1" == -* ]]; then
+  exec agy --model "Gemini 4 Neon" --effort medium --agent code-reviewer-neon "$@"
+else
+  exec agy --model "Gemini 4 Neon" --effort medium --agent code-reviewer-neon -i "$*"
+fi
