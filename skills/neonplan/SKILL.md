@@ -1,6 +1,6 @@
 ---
 name: neonplan
-description: Bada repozytorium i tworzy konkretny plan wdrożenia na modelu Neon (bez edycji plików).
+description: "[Neon Medium, tylko plan] Bada repozytorium i tworzy konkretny plan wdrożenia bez edycji plików."
 ---
 Przeanalizuj repozytorium pod kątem zadania: $ARGUMENTS
 

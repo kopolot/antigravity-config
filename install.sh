@@ -30,15 +30,27 @@ install_link() {
   printf 'Linked: %s -> %s\n' "$target" "$source"
 }
 
+cleanup_old_link() {
+  local target="$1"
+  if [[ -L "$target" ]] && [[ "$(readlink -- "$target")" == "$REPO_DIR/"* ]]; then
+    rm -- "$target"
+    printf 'Removed deprecated link: %s\n' "$target"
+  fi
+}
+
 # Global instructions and custom agents
 install_link "$REPO_DIR/config/AGENTS.md" "$GEMINI_DIR/config/AGENTS.md"
 install_link "$REPO_DIR/config/agents/code-reviewer-neon.md" "$GEMINI_DIR/config/agents/code-reviewer-neon.md"
 install_link "$REPO_DIR/config/agents/review-fixer-hydrogen.md" "$GEMINI_DIR/config/agents/review-fixer-hydrogen.md"
 install_link "$REPO_DIR/config/agents/explore-lite.md" "$GEMINI_DIR/config/agents/explore-lite.md"
 
-# Skill overrides (higher precedence than plugins)
-install_link "$REPO_DIR/skills/requesting-code-review" "$GEMINI_DIR/config/skills/requesting-code-review"
-install_link "$REPO_DIR/skills/receiving-code-review" "$GEMINI_DIR/config/skills/receiving-code-review"
+# Remove deprecated skill links from earlier versions if they still point into this repo
+cleanup_old_link "$GEMINI_DIR/config/skills/requesting-code-review"
+cleanup_old_link "$GEMINI_DIR/config/skills/receiving-code-review"
+
+# Custom workflow skills (unique names avoid duplicate-source collisions with plugins)
+install_link "$REPO_DIR/skills/review-neon" "$GEMINI_DIR/config/skills/review-neon"
+install_link "$REPO_DIR/skills/fix-review-hydrogen" "$GEMINI_DIR/config/skills/fix-review-hydrogen"
 install_link "$REPO_DIR/skills/neonplan" "$GEMINI_DIR/config/skills/neonplan"
 
 # CLI routing wrappers

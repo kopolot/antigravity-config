@@ -1,16 +1,16 @@
 ---
-name: receiving-code-review
-description: Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable. Routes execution exclusively to Hydrogen (review-fixer-hydrogen, effort medium, no Orchestrator).
+name: fix-review-hydrogen
+description: "[Hydrogen Medium, bez Orkiestratora] Weryfikacja i wdrażanie uwag z code review bezpośrednio na Hydrogen (natychmiastowe exit_plan_mode, review-fixer-hydrogen lub agy-receive-review)."
 ---
 
-# Code Review Reception
+# Fix Review Feedback (Hydrogen Medium)
 
 ## Model Routing (Hydrogen Medium only, no Orchestrator)
 
 This skill enforces execution exclusively on **Hydrogen (`effort: medium`)** without Orchestrator planning overhead:
 
 - **Standalone `agy-receive-review` session (`Gemini 4 Hydrogen (Medium)`, `--agent review-fixer-hydrogen`) or already running as executor Hydrogen:** Execute the full procedure below directly, without spawning subagents.
-- **Invoked in Orchestrator Plan Mode (Neon):** Do **not** inspect the repository or draft a multi-step plan on Neon — immediately call `exit_plan_mode` with a single-sentence handoff instructing the `Gemini 4 Hydrogen (Medium)` executor to run the full `receiving-code-review` verification, clarifications, fixes, and tests directly.
+- **Invoked in Orchestrator Plan Mode (Neon):** Do **not** inspect the repository or draft a multi-step plan on Neon — immediately call `exit_plan_mode` with a single-sentence handoff instructing the `Gemini 4 Hydrogen (Medium)` executor to run the full `fix-review-hydrogen` verification, clarifications, fixes, and tests directly.
 - **Invoked on standalone Neon (without Orchestrator):** Dispatch `invoke_subagent` with `TypeName="review-fixer-hydrogen"`, `Role="Review Fixer (Hydrogen)"`, `Model="flash"`, passing the complete review feedback verbatim so verification and implementation execute on Hydrogen/Flash.
 - **Hard CLI isolation (zero Neon/Orchestrator parent turn, guaranteed `effort: medium`):** Run from terminal via `agy-receive-review`.
 

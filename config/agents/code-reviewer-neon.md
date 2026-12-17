@@ -1,6 +1,6 @@
 ---
 name: code-reviewer-neon
-description: Read-only senior code reviewer running on Neon/Pro tier without Orchestrator. Use for requesting-code-review to audit diffs against requirements, architecture, security, and tests.
+description: Read-only senior code reviewer running on Neon/Pro tier without Orchestrator. Use for /review-neon (code review) to audit diffs against requirements, architecture, security, and tests.
 mainAgent: true
 subagent: true
 model: pro

@@ -1,14 +1,15 @@
 # antigravity-config
 
-Konfiguracja routingu modeli, custom agentów, nadpisań skilli i wrapperów CLI dla Google Antigravity (`agy` 1.5.26+) na wzór workflow `opusplan` + dedykowane code review z Claude Code.
+Konfiguracja routingu modeli, custom agentów, dedykowanych skilli i wrapperów CLI dla Google Antigravity (`agy` 1.5.26+) na wzór workflow `opusplan` + dedykowane code review z Claude Code.
 
 ## Routing modeli
 
 | Tryb / zadanie | Model | Effort | Mechanizm |
 |---|---|---|---|
 | Domyślna sesja (`agy`) | Orchestrator: Planner `Gemini 4 Neon` + Executor `Gemini 4 Hydrogen` | `Medium` | `~/.gemini/antigravity-cli/settings.json` + `AGENTS.md` |
-| `requesting-code-review` | Wyłącznie `Gemini 4 Neon` (bez Orkiestratora) | `Medium` | `agy-review` lub subagent `code-reviewer-neon` (`model: pro`) |
-| `receiving-code-review` | Wyłącznie `Gemini 4 Hydrogen` (bez Orkiestratora) | `Medium` | `agy-receive-review` lub natychmiastowe `exit_plan_mode` / subagent `review-fixer-hydrogen` (`model: flash`) |
+| `/review-neon` (code review) | Wyłącznie `Gemini 4 Neon` (bez Orkiestratora) | `Medium` | Skill `review-neon`, `agy-review` lub subagent `code-reviewer-neon` (`model: pro`) |
+| `/fix-review-hydrogen` (odbiór uwag) | Wyłącznie `Gemini 4 Hydrogen` (bez Orkiestratora) | `Medium` | Skill `fix-review-hydrogen`, `agy-receive-review` lub natychmiastowe `exit_plan_mode` / subagent `review-fixer-hydrogen` (`model: flash`) |
+| `/neonplan` (tylko plan) | `Gemini 4 Neon` (read-only) | `Medium` | Skill `neonplan` + delegacja szukania do `explore-lite` |
 | Eksploracja repo | `flash_lite` (read-only) | — | Subagent `explore-lite` |
 | Proste zadania / fixy | Wyłącznie `Gemini 4 Hydrogen` (bez Orkiestratora) | `Medium` | Wrapper `agy-fast` |
 
@@ -19,7 +20,7 @@ W `agy` 1.5.26 występują dwa twarde ograniczenia platformowe względem Claude 
 2. **`~/.gemini/antigravity-cli/settings.json` nie obsługuje klucza top-level `"effort"`** — poziom rozumowania w konfiguracji Orkiestratora jest zapisany w nazwie wariantu modelu (`"Gemini 4 Neon (Medium)"` / `"Gemini 4 Hydrogen (Medium)"`), a w wrapperach CLI przez jawne ID wariantu (`gemini-4-neon-medium` / `gemini-4-hydrogen-medium`) wraz z `--effort medium`.
 
 Dlatego konfiguracja łączy:
-- **Natywne nadpisania skilli** w `~/.gemini/config/skills/` (mają wyższy priorytet niż plugin `superpowers` i nie modyfikują jego plików),
+- **Dedykowane bezkolizyjne skille** (`/review-neon`, `/fix-review-hydrogen`, `/neonplan`) w `~/.gemini/config/skills/` — unikalne nazwy eliminują ostrzeżenie „Źródła (2)” w Orca/Antigravity przy włączonym pluginie `superpowers`, a `AGENTS.md` przekierowuje na nie także ogólne prośby o code review,
 - **Custom agentów** w `~/.gemini/config/agents/` (`code-reviewer-neon`, `review-fixer-hydrogen`, `explore-lite`),
 - **Globalne reguły** w `~/.gemini/config/AGENTS.md`,
 - **Wrappery CLI** w `~/.local/bin/` (`agy-review`, `agy-receive-review`, `agy-fast`), które gwarantują 100% pojedynczy model, brak tury Orkiestratora i jawne `--effort medium`,

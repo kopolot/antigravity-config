@@ -1,9 +1,9 @@
 ---
-name: requesting-code-review
-description: Use when completing tasks, implementing major features, or before merging to verify work meets requirements. Routes review exclusively to Neon (code-reviewer-neon, effort medium, no Orchestrator).
+name: review-neon
+description: "[Neon Medium, bez Orkiestratora] Niezależny code review przez subagenta code-reviewer-neon (Model: pro) lub agy-review. Użyj po zakończeniu zadania, większej zmiany lub przed mergem."
 ---
 
-# Requesting Code Review
+# Code Review (Neon Medium)
 
 Dispatch a code reviewer subagent to catch issues before they cascade. The reviewer gets precisely crafted context for evaluation — never your session's history.
 
