@@ -21,9 +21,9 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
 fi
 
 if [[ $# -eq 0 ]]; then
-  exec agy --model "Gemini 4 Hydrogen" --effort medium
+  exec agy --model "gemini-4-hydrogen-medium" --effort medium
 elif [[ "$1" == -* ]]; then
-  exec agy --model "Gemini 4 Hydrogen" --effort medium "$@"
+  exec agy --model "gemini-4-hydrogen-medium" --effort medium "$@"
 else
-  exec agy --model "Gemini 4 Hydrogen" --effort medium -i "$*"
+  exec agy --model "gemini-4-hydrogen-medium" --effort medium -i "$*"
 fi

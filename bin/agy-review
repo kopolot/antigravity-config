@@ -21,9 +21,9 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
 fi
 
 if [[ $# -eq 0 ]]; then
-  exec agy --model "Gemini 4 Neon" --effort medium --agent code-reviewer-neon
+  exec agy --model "gemini-4-neon-medium" --effort medium --agent code-reviewer-neon
 elif [[ "$1" == -* ]]; then
-  exec agy --model "Gemini 4 Neon" --effort medium --agent code-reviewer-neon "$@"
+  exec agy --model "gemini-4-neon-medium" --effort medium --agent code-reviewer-neon "$@"
 else
-  exec agy --model "Gemini 4 Neon" --effort medium --agent code-reviewer-neon -i "$*"
+  exec agy --model "gemini-4-neon-medium" --effort medium --agent code-reviewer-neon -i "$*"
 fi

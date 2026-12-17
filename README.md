@@ -16,7 +16,7 @@ Konfiguracja routingu modeli, custom agentów, nadpisań skilli i wrapperów CLI
 
 W `agy` 1.5.26 występują dwa twarde ograniczenia platformowe względem Claude Code:
 1. **`SKILL.md` nie obsługuje `model:` ani `effort:` w frontmatter** — są ignorowane przez loader skilli.
-2. **`~/.gemini/antigravity-cli/settings.json` nie obsługuje klucza top-level `"effort"`** — poziom rozumowania w konfiguracji Orkiestratora jest zapisany w nazwie wariantu modelu (`"Gemini 4 Neon (Medium)"` / `"Gemini 4 Hydrogen (Medium)"`), a dla pojedynczych modeli wymusza się go flagą `--effort medium`.
+2. **`~/.gemini/antigravity-cli/settings.json` nie obsługuje klucza top-level `"effort"`** — poziom rozumowania w konfiguracji Orkiestratora jest zapisany w nazwie wariantu modelu (`"Gemini 4 Neon (Medium)"` / `"Gemini 4 Hydrogen (Medium)"`), a w wrapperach CLI przez jawne ID wariantu (`gemini-4-neon-medium` / `gemini-4-hydrogen-medium`) wraz z `--effort medium`.
 
 Dlatego konfiguracja łączy:
 - **Natywne nadpisania skilli** w `~/.gemini/config/skills/` (mają wyższy priorytet niż plugin `superpowers` i nie modyfikują jego plików),
@@ -57,9 +57,10 @@ agy-fast "Popraw literówkę w README.md"
 4. **Kontroluj limity i kontekst na bieżąco:** używaj `/btw` do pytań pobocznych, `/compact` przed ~60–70% okna oraz `agy usage` do podglądu pul `5h` i `wk`.
 5. **Pilnuj budżetu reguł (20k tokenów) i `disable-slash-command: true`:** utrzymuj `AGENTS.md` zwięzły, a rzadko wywoływane ręcznie skille ukrywaj przed menu `/`.
 
-## Podpięcie zdalnego repozytorium (GitHub)
+## Klonowanie i instalacja z GitHuba
 
 ```bash
-git remote add origin <URL_TWOJEGO_REPO>
-git push -u origin main
+git clone https://github.com/kopolot/antigravity-config.git
+cd antigravity-config
+bash install.sh
 ```

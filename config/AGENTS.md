@@ -12,13 +12,13 @@
 # Routing modeli i workflow (Antigravity)
 
 - **Tryb domyślny:** Orkiestrator oparty na duecie `Gemini 4 Neon (Medium)` (planner) + `Gemini 4 Hydrogen (Medium)` (executor).
-- **Globalny poziom rozumowania (`effort: medium`):** wszystkie tryby, profile plannera/executora oraz wrappery CLI wymuszają poziom `medium` (w `settings.json` poprzez warianty `(Medium)`, a w wrapperach CLI przez `--effort medium`).
+- **Globalny poziom rozumowania (`effort: medium`):** wszystkie tryby, profile plannera/executora oraz wrappery CLI wymuszają poziom `medium` (w `settings.json` poprzez warianty `(Medium)`, a w wrapperach CLI przez jawne ID wariantu `gemini-4-*-medium` i `--effort medium`).
 - **Eksploracja codebase:** do faktograficznego wyszukiwania plików, call-site'ów, zależności i wzorców deleguj read-only subagenta `explore-lite` (`model: flash_lite`), aby oszczędzać kontekst i limit Neona. Wyniki traktuj jako dowody do weryfikacji, nie gotowe decyzje architektoniczne.
 - **Wyjątek `requesting-code-review` (wyłącznie Neon Medium, bez Orkiestratora):**
-  - Z terminala lub Orca: uruchamiaj przez `agy-review` (`Gemini 4 Neon`, `--effort medium`, `--agent code-reviewer-neon`).
+  - Z terminala lub Orca: uruchamiaj przez `agy-review` (`gemini-4-neon-medium`, `--effort medium`, `--agent code-reviewer-neon`).
   - Wewnątrz aktywnej sesji Orkiestratora: nie przekazuj przeglądu do executora Hydrogen (`exit_plan_mode`) i nie wykonuj pełnego diff review inline — deleguj do read-only subagenta `code-reviewer-neon` (`Model: "pro"`).
 - **Wyjątek `receiving-code-review` (wyłącznie Hydrogen Medium, bez Orkiestratora):**
-  - Z terminala lub Orca: uruchamiaj przez `agy-receive-review` (`Gemini 4 Hydrogen`, `--effort medium`, `--agent review-fixer-hydrogen`).
+  - Z terminala lub Orca: uruchamiaj przez `agy-receive-review` (`gemini-4-hydrogen-medium`, `--effort medium`, `--agent review-fixer-hydrogen`).
   - Wewnątrz aktywnej sesji Orkiestratora: w fazie Plan Mode (Neon) nie badaj repozytorium ani nie pisz wielokrokowego planu — od razu wywołaj `exit_plan_mode` z jednozdaniowym przekazaniem do executora `Gemini 4 Hydrogen (Medium)`.
   - W sesji na samodzielnym Neonie (bez Orkiestratora): deleguj odbiór i wdrożenie feedbacku do subagenta `review-fixer-hydrogen` (`Model: "flash"`).
-- **Proste zadania bez Orkiestratora:** do szybkich pytań, drobnych fixów i prostych edycji uruchamiaj `agy-fast` (`Gemini 4 Hydrogen`, `--effort medium`), aby uniknąć narzutu dwufazowej orkiestracji.
+- **Proste zadania bez Orkiestratora:** do szybkich pytań, drobnych fixów i prostych edycji uruchamiaj `agy-fast` (`gemini-4-hydrogen-medium`, `--effort medium`), aby uniknąć narzutu dwufazowej orkiestracji.
