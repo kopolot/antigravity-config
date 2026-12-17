@@ -32,7 +32,33 @@ Dlatego konfiguracja łączy:
 bash install.sh
 ```
 
-Skrypt jest idempotentny: tworzy symlinki do `~/.gemini/config/` i `~/.local/bin/`, robi backup zastanych plików w `~/.gemini/backups/` oraz aktualizuje wyłącznie `.model` i `.orchestrator` w `~/.gemini/antigravity-cli/settings.json` (z zachowaniem uprawnień `0600`).
+Skrypt jest idempotentny:
+- tworzy symlinki do `~/.gemini/config/` i `~/.local/bin/` (w tym `agy-update`),
+- instaluje zewnętrzne pluginy git (`superpowers` z `obra/superpowers` oraz `trello` z `atlassian/trello-mcp-server`) do `~/.gemini/config/plugins/`,
+- robi backup zastanych plików w `~/.gemini/backups/`,
+- aktualizuje wyłącznie `.model` i `.orchestrator` w `~/.gemini/antigravity-cli/settings.json` (z zachowaniem uprawnień `0600`).
+
+Jeśli chcesz zaktualizować wyłącznie symlinki i routing bez klonowania pluginów:
+
+```bash
+bash install.sh --skip-plugins
+```
+
+## Aktualizacja
+
+```bash
+agy-update
+```
+
+(lub `bash update.sh` z katalogu repozytorium) pobiera najnowsze zmiany z `antigravity-config`, odświeża symlinki, routing i pluginy przez `install.sh`, a następnie aktualizuje (`git pull --ff-only`) wszystkie pluginy gitowe w `~/.gemini/config/plugins/*`.
+
+## Pliki lokalne i bezpieczeństwo (poza repo)
+
+Żywe pliki zależne od maszyny lub mogące zawierać tokeny i klucze API pozostają wyłącznie lokalnie i są wykluczone w `.gitignore`:
+- `~/.gemini/config/mcp_config.json`
+- `~/.gemini/antigravity-cli/mcp_oauth_tokens.json`
+- `~/.gemini/antigravity-cli/settings.json` (poza polami `.model` i `.orchestrator` aktualizowanymi przez `install.sh`)
+- `~/.gemini/config/config.json` oraz `~/.gemini/config/hooks.json`
 
 ## Użycie wrapperów CLI
 
@@ -48,6 +74,9 @@ agy-receive-review "Zweryfikuj i wdróż uwagi z review"
 
 # Szybkie zadania bez narzutu Orkiestratora (Hydrogen Medium)
 agy-fast "Popraw literówkę w README.md"
+
+# Aktualizacja konfiguracji, symlinków i zainstalowanych pluginów
+agy-update
 ```
 
 ## Pro-tipy optymalizacji zużycia

@@ -1,6 +1,36 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SKIP_PLUGINS="${SKIP_PLUGINS:-0}"
+
+usage() {
+  cat <<'EOF'
+Usage: install.sh [--skip-plugins]
+
+Options:
+  --skip-plugins  Skip cloning external git plugins into ~/.gemini/config/plugins
+  -h, --help      Show this help message and exit
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --skip-plugins)
+      SKIP_PLUGINS=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      printf 'Unknown option: %s\n' "$1" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
 REPO_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 GEMINI_DIR="${GEMINI_DIR:-$HOME/.gemini}"
 LOCAL_BIN="${LOCAL_BIN:-$HOME/.local/bin}"
@@ -53,10 +83,36 @@ install_link "$REPO_DIR/skills/review-neon" "$GEMINI_DIR/config/skills/review-ne
 install_link "$REPO_DIR/skills/fix-review-hydrogen" "$GEMINI_DIR/config/skills/fix-review-hydrogen"
 install_link "$REPO_DIR/skills/neonplan" "$GEMINI_DIR/config/skills/neonplan"
 
-# CLI routing wrappers
+# CLI routing wrappers and update helper
 install_link "$REPO_DIR/bin/agy-review" "$LOCAL_BIN/agy-review"
 install_link "$REPO_DIR/bin/agy-receive-review" "$LOCAL_BIN/agy-receive-review"
 install_link "$REPO_DIR/bin/agy-fast" "$LOCAL_BIN/agy-fast"
+install_link "$REPO_DIR/update.sh" "$LOCAL_BIN/agy-update"
+
+# External plugins
+install_plugin() {
+  local name="$1" url="$2"
+  local target="$GEMINI_DIR/config/plugins/$name"
+
+  if [[ -d "$target/.git" ]]; then
+    printf 'Plugin already installed: %s\n' "$name"
+  elif [[ -e "$target" ]]; then
+    printf 'Warning: %s exists and is not a git repo; skipping.\n' "$target" >&2
+  elif ! command -v git >/dev/null 2>&1; then
+    printf 'git not found: install plugin %s (%s) manually into %s\n' "$name" "$url" "$target" >&2
+  else
+    mkdir -p -- "$GEMINI_DIR/config/plugins"
+    printf 'Installing plugin %s...\n' "$name"
+    git clone --depth 1 -- "$url" "$target"
+  fi
+}
+
+if [[ "$SKIP_PLUGINS" != "1" ]]; then
+  install_plugin "superpowers" "https://github.com/obra/superpowers.git"
+  install_plugin "trello" "https://github.com/atlassian/trello-mcp-server.git"
+else
+  printf 'Skipping plugin installation (--skip-plugins)\n'
+fi
 
 # Configure Orchestrator (Neon Medium + Hydrogen Medium) in settings.json without clobbering user settings
 SETTINGS="$GEMINI_DIR/antigravity-cli/settings.json"

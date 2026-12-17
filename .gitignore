@@ -3,3 +3,7 @@
 *.local.*
 .DS_Store
 settings.json
+mcp_config.json
+mcp_oauth_tokens.json
+config.json
+hooks.json
